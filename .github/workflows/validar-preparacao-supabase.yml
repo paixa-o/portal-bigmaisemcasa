@@ -86,3 +86,11 @@ jobs:
           fi
           node -e 'const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");const v=JSON.parse(fs.readFileSync("_site/versao.json","utf8")).versao;assert(fs.readFileSync("_site/global/js/config.js","utf8").includes(JSON.stringify(v)));for(const f of ["index.html","entregas/motorista/index.html","horas/index.html","recuperar-senha.html","entregas/motorista.html"]){const h=fs.readFileSync("_site/"+f,"utf8");if(["index.html","entregas/motorista/index.html","horas/index.html"].includes(f))assert(h.includes("content="+JSON.stringify(v)));for(const m of h.matchAll(/(?:src|href)="([^"]+)"/g)){const ref=m[1].split(/[?#]/)[0];if(ref&&!/^(?:[a-z]+:|\/\/|#)/i.test(ref)&&/\.(?:css|js|png|svg|json|html)$/i.test(ref))assert(fs.existsSync(path.join("_site",path.dirname(f),ref)),f+": "+ref);}}'
           echo 'Pacote verificado; nenhuma publicação realizada.'
+      - name: Disponibilizar pacote de homologação
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-bigmais-homologacao
+          path: _site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
