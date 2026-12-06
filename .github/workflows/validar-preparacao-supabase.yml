@@ -1,0 +1,88 @@
+name: Validar preparação Supabase (sem publicação)
+on:
+  push:
+    branches: [preparacao-producao-supabase]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    if: github.repository == 'paixa-o/portal-bigmaisemcasa' && github.ref == 'refs/heads/preparacao-producao-supabase'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validar e montar pacote isolado
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          while IFS= read -r file; do
+            test -f "$file" && test ! -L "$file"
+            if [[ "$file" == *.js ]]; then node --check "$file"; fi
+            install -D -m 644 "$file" "_site/$file"
+          done <<'ARQUIVOS'
+          .nojekyll
+          index.html
+          recuperar-senha.html
+          manifest.json
+          versao.json
+          sw.js
+          entregas/motorista.html
+          entregas/motorista/estilo.css
+          entregas/motorista/index.html
+          entregas/motorista/manifest.json
+          entregas/motorista/motorista-supabase.css
+          entregas/motorista/motorista.js
+          global/assets/icon-192.png
+          global/assets/icon-512.png
+          global/assets/icon-app.png
+          global/assets/icon.svg
+          global/assets/logo-bigmais.png
+          global/css/acabamento-dev.css
+          global/css/administracao-original-dev3.css
+          global/css/base.css
+          global/css/componentes.css
+          global/css/fidelidade-dev4.css
+          global/css/fidelidade-dev5.css
+          global/css/impressao-dev6.css
+          global/css/layout.css
+          global/css/painel-dev.css
+          global/css/portal-supabase.css
+          global/css/pwa.css
+          global/css/relatorios-original-dev2.css
+          global/css/revisao-dev2.css
+          global/css/revisao-dev6.css
+          global/css/revisao-dev7.css
+          global/css/revisao-dev8.css
+          global/css/variaveis.css
+          global/js/config.js
+          global/js/mascaras.js
+          global/js/operacional-dev8.js
+          global/js/paginacao-dev.js
+          global/js/portal-supabase.js
+          global/js/recuperar-senha-nativo.js
+          global/js/pwa.js
+          global/js/validacoes.js
+          home/estilo.css
+          horas/estilo.css
+          horas/horas.js
+          horas/index.html
+          login/estilo.css
+          solicitacoes/comunicacoes-dev.js
+          solicitacoes/consulta-dev.css
+          ARQUIVOS
+          grep -Fq 'https://vhjmucuhtgljqskxuhim.supabase.co' _site/global/js/portal-supabase.js
+          grep -Fq 'https://vhjmucuhtgljqskxuhim.supabase.co' _site/entregas/motorista/motorista.js
+          grep -Fq 'content="0; url=./motorista/index.html"' _site/entregas/motorista.html
+          grep -Fq 'href="./motorista/index.html"' _site/entregas/motorista.html
+          if grep -RInE 'lnvasplogizmwksncqhs|sb_publishable_G0evilg|sb_secret_|SUPABASE_SERVICE_ROLE_KEY|script\.google\.com/macros' _site --include='*.js' --include='*.html' --include='*.json'; then
+            echo 'Configuração indevida no pacote'; exit 1
+          fi
+          node -e 'const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");const v=JSON.parse(fs.readFileSync("_site/versao.json","utf8")).versao;assert(fs.readFileSync("_site/global/js/config.js","utf8").includes(JSON.stringify(v)));for(const f of ["index.html","entregas/motorista/index.html","horas/index.html","recuperar-senha.html","entregas/motorista.html"]){const h=fs.readFileSync("_site/"+f,"utf8");if(["index.html","entregas/motorista/index.html","horas/index.html"].includes(f))assert(h.includes("content="+JSON.stringify(v)));for(const m of h.matchAll(/(?:src|href)="([^"]+)"/g)){const ref=m[1].split(/[?#]/)[0];if(ref&&!/^(?:[a-z]+:|\/\/|#)/i.test(ref)&&/\.(?:css|js|png|svg|json|html)$/i.test(ref))assert(fs.existsSync(path.join("_site",path.dirname(f),ref)),f+": "+ref);}}'
+          echo 'Pacote verificado; nenhuma publicação realizada.'
