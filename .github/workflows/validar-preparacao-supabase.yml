@@ -86,6 +86,45 @@ jobs:
           fi
           node -e 'const fs=require("fs"),path=require("path"),assert=require("node:assert/strict");const v=JSON.parse(fs.readFileSync("_site/versao.json","utf8")).versao;assert(fs.readFileSync("_site/global/js/config.js","utf8").includes(JSON.stringify(v)));for(const f of ["index.html","entregas/motorista/index.html","horas/index.html","recuperar-senha.html","entregas/motorista.html"]){const h=fs.readFileSync("_site/"+f,"utf8");if(["index.html","entregas/motorista/index.html","horas/index.html"].includes(f))assert(h.includes("content="+JSON.stringify(v)));for(const m of h.matchAll(/(?:src|href)="([^"]+)"/g)){const ref=m[1].split(/[?#]/)[0];if(ref&&!/^(?:[a-z]+:|\/\/|#)/i.test(ref)&&/\.(?:css|js|png|svg|json|html)$/i.test(ref))assert(fs.existsSync(path.join("_site",path.dirname(f),ref)),f+": "+ref);}}'
           echo 'Pacote verificado; nenhuma publicação realizada.'
+      - name: Testar filtros de perfis
+        shell: bash
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('_site/index.html', 'utf8');
+          const js = fs.readFileSync('_site/global/js/portal-supabase.js', 'utf8');
+          assert.match(html, /id="modeloStatusFiltro"><option value="true" selected>Ativos/);
+          for (const id of ['modeloStatusFiltro','modeloBuscaFiltro','modeloLimparFiltro','modeloTotalFiltro']) {
+            assert.equal(html.split('id="'+id+'"').length, 2);
+          }
+          const fields = {modeloStatusFiltro:{value:'true'},modeloBuscaFiltro:{value:''}};
+          const models = [{nome:'Atendimento',ativo:true},{nome:'Orientador Técnico',ativo:true},{nome:'Gerente',ativo:false},{nome:'Motorista',ativo:false}];
+          const context = {modelData:{modelos:models}, $: id=>fields[id]};
+          const lines = js.split('\n');
+          const source = ['function normFuncDev87(', 'function modelFiltered('].map(prefix=>{
+            const line=lines.find(l=>l.startsWith(prefix));
+            assert.ok(line, prefix);
+            return line;
+          }).join('\n');
+          vm.runInNewContext(source,context);
+          const names=()=>Array.from(context.modelFiltered(),m=>m.nome);
+          assert.deepEqual(names(),['Atendimento','Orientador Técnico']);
+          fields.modeloStatusFiltro.value='false';
+          assert.deepEqual(names(),['Gerente','Motorista']);
+          fields.modeloStatusFiltro.value='';
+          assert.deepEqual(names(),models.map(m=>m.nome));
+          fields.modeloBuscaFiltro.value='TECNICO';
+          assert.deepEqual(names(),['Orientador Técnico']);
+          fields.modeloStatusFiltro.value='false';
+          assert.deepEqual(names(),[]);
+          fields.modeloBuscaFiltro.value='';
+          assert.deepEqual(names(),['Gerente','Motorista']);
+          assert.match(js, /modeloPaginaDev7\+1\)\*8<modelFiltered\(\)\.length/);
+          assert.match(js, /modeloStatusFiltro'\)\.value='true';\$\('modeloBuscaFiltro'\)\.value='';atualizarFiltroModelo\(\)/);
+          console.log('Filtros, busca sem acentos, estado vazio e paginação: aprovados.');
+          JS
       - name: Disponibilizar pacote de homologação
         uses: actions/upload-artifact@v4
         with:
