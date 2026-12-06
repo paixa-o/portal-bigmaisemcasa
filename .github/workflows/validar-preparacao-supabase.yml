@@ -125,6 +125,37 @@ jobs:
           assert.match(js, /modeloStatusFiltro'\)\.value='true';\$\('modeloBuscaFiltro'\)\.value='';atualizarFiltroModelo\(\)/);
           console.log('Filtros, busca sem acentos, estado vazio e paginação: aprovados.');
           JS
+      - name: Testar separação de lojas e entregadores
+        shell: bash
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html=fs.readFileSync('_site/index.html','utf8');
+          const js=fs.readFileSync('_site/global/js/portal-supabase.js','utf8');
+          assert.ok(!html.includes('id="cadTipo"'));
+          for(const id of ['painelCadastros','painelCadEntregadores',...['Busca','Atualizar','Head','Linhas','Anterior','Proxima','Info','Novo','Msg'].flatMap(s=>['cad'+s,'cadEnt'+s])])assert.equal(html.split('id="'+id+'"').length,2,id);
+          const lines=js.split('\n');
+          const source=['const cadTipos=','const cadId=','const cadPanel=','function cadVisivel(','function cadSyncPanels(','function cadFiltered(','function normFuncDev87('].map(prefix=>{const l=lines.find(l=>l.startsWith(prefix));assert.ok(l,prefix);return l;}).join('\n');
+          let root=false,allowStores=true,allowDrivers=true;
+          const fields={cadBusca:{value:''},cadEntBusca:{value:''},painelAcessos:{hidden:false},painelCadastros:{hidden:true},painelCadEntregadores:{hidden:true}};
+          const ctx={$:id=>fields[id],cadAdmin:()=>true,cadCanRead:t=>t==='lojas'?allowStores:allowDrivers,acRoot54:()=>root};
+          vm.runInNewContext(source+'\ncadListas.lojas.rows=[{nome:"Loja A",numero:"1"},{nome:"Loja B",numero:"9"}];cadListas.entregadores.rows=[{nome:"José",funcao:"Motorista"},{nome:"Maria",funcao:"Ajudante"}];',ctx);
+          const names=t=>Array.from(ctx.cadFiltered(t),r=>r.nome);
+          assert.deepEqual(names('lojas'),['Loja A','Loja B']);
+          fields.cadEntBusca.value='jose';
+          assert.deepEqual(names('entregadores'),['José']);
+          assert.deepEqual(names('lojas'),['Loja A','Loja B']);
+          fields.cadBusca.value='9';
+          assert.deepEqual(names('lojas'),['Loja B']);
+          assert.deepEqual(names('entregadores'),['José']);
+          ctx.cadSyncPanels();assert.equal(fields.painelCadastros.hidden,false);assert.equal(fields.painelCadEntregadores.hidden,false);
+          root=true;ctx.cadSyncPanels();assert.equal(fields.painelCadEntregadores.hidden,true);
+          root=false;allowStores=false;ctx.cadSyncPanels();assert.equal(fields.painelCadastros.hidden,true);assert.equal(fields.painelCadEntregadores.hidden,false);
+          fields.painelAcessos.hidden=true;ctx.cadSyncPanels();assert.equal(fields.painelCadEntregadores.hidden,true);
+          console.log('Listas, buscas independentes e visibilidade autorizada: aprovadas.');
+          JS
       - name: Disponibilizar pacote de homologação
         uses: actions/upload-artifact@v4
         with:
