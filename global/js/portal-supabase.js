@@ -751,7 +751,17 @@ for(const id of ['conta50Tipo','conta50M','conta50A'])$(id).addEventListener('ch
 // Recuperação de conta operacional ativa, separada da ativação inicial.
 let recuperar819Ctx=null;
 async function chamadaRecuperacao819(op,dados,jwt=''){
- throw Error('Recuperação ainda não liberada nesta preparação.');
+ const headers={'apikey':EDGE_PUBLIC_KEY,'Content-Type':'application/json'};
+ if(jwt)headers.Authorization='Bearer '+jwt;
+ const nomes={emitir:'emitirLinkRecuperacaoNativo819',solicitar:'solicitarRedefinicaoDev819',listar:'listarRedefinicoesDev819',encerrar:'encerrarRedefinicaoDev819'};
+ if(!Object.hasOwn(nomes,op))throw Error('Operação inválida.');
+ let resp;
+ try{resp=await fetch(BASE+'/functions/v1/bigmais-recuperacao',{method:'POST',headers,body:JSON.stringify({op:nomes[op],dados}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(60000)});}
+ catch{throw Error('Não foi possível comunicar com o servidor. Confira o resultado antes de repetir.');}
+ const r=await resp.json().catch(()=>null);
+ if(!resp.ok||!r||typeof r.ok!=='boolean')throw Error(r?.mensagem||'Recuperação indisponível ou não confirmada. Procure o responsável pelo cadastro.');
+ if(!r.ok)throw Error(r.mensagem||'Operação não confirmada.');
+ return r;
 }
 // Fila de recuperação: solicitação pública de resposta neutra; gestão autorizada.
 function fecharSolicitar819(){
