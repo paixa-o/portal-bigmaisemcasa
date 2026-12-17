@@ -27,7 +27,8 @@ export function filaAcougue(rows,modo='pedido') {
   }
   const envio=g=>g.map(i=>Date.parse(i.designacao_enviada_em)).filter(Number.isFinite).sort((a,b)=>a-b)[0];
   const lotes=[...designacoes.values()].map(g=>({g,t:envio(g)}));
-  lotes.sort((a,b)=>(a.t!==undefined&&b.t!==undefined?a.t-b.t:0)||cmp(a.g[0].designacao_id,b.g[0].designacao_id));
+  const todosComEnvio=lotes.every(l=>l.t!==undefined);
+  lotes.sort((a,b)=>(todosComEnvio?a.t-b.t:0)||cmp(a.g[0].designacao_id,b.g[0].designacao_id));
   // A classificação por pedido ou produto nunca atravessa a designação.
   return lotes.flatMap(({g})=>{
     g.sort((a,b)=>cmp(a.loja_id,b.loja_id)||cmp(a.pedido_id,b.pedido_id)||cmp(a.descricao,b.descricao)||cmp(a.item_id,b.item_id));
