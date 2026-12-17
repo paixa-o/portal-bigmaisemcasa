@@ -17,6 +17,11 @@ Base examinada: release 7.3.4 (commit `21b142322684319923c20280532a795209a408e1`
 ## Validação efetuada
 Teste isolado em ambiente JavaScript com DOM simulado: carregamento do controlador, observação única de quatro elementos (painel, dois destinos, ancestral compartilhado), encaminhamento de clique e recálculo de visibilidade após mutação: **aprovados**.
 
+## Testes automatizados da candidata
+- `tests/navegacao-admin.test.mjs`: três testes de observação única, clique e visibilidade.
+- Workflow dedicado **aprovado**: [execução 50004515876](https://github.com/paixa-o/portal-bigmaisemcasa/actions/runs/50004515876).
+- O resultado automatizado não comprova comportamento em navegador autenticado.
+
 ## Validação pendente antes de publicar
 - Teste visual e funcional em navegador autenticado, em perfil com e sem acesso administrativo.
 - Abrir e fechar o painel, alternar permissões/lojas, navegar por atalhos e conferir ordem de foco/rolagem em mobile.
