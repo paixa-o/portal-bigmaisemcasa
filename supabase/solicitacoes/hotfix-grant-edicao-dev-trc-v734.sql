@@ -13,6 +13,4 @@ GRANT EXECUTE ON FUNCTION public.bigmais_exp_editar_dev_trc(text,text,jsonb) TO 
 SELECT has_function_privilege('authenticated',
          'public.bigmais_exp_editar_dev_trc(text,text,jsonb)', 'EXECUTE') AS autenticados_podem_chamar,
        has_function_privilege('anon',
-         'public.bigmais_exp_editar_dev_trc(text,text,jsonb)', 'EXECUTE') AS anon_pode_chamar,
-       has_function_privilege('public',
-         'public.bigmais_exp_editar_dev_trc(text,text,jsonb)', 'EXECUTE') AS publico_pode_chamar;
+         'public.bigmais_exp_editar_dev_trc(text,text,jsonb)', 'EXECUTE') AS anon_pode_chamar;
