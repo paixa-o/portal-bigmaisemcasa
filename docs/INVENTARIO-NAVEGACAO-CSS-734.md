@@ -41,7 +41,7 @@ O `sw.js` atual usa estratégia de rede, com `no-store` para navegações e mani
 - [x] Teste isolado do controlador com DOM simulado e comparação de observações, cliques e visibilidade.
 - [x] Adicionados três testes de regressão em `tests/navegacao-admin.test.mjs`.
 - [x] Adicionado workflow dedicado `validar-navegacao-admin.yml` para execução em pull requests e em `main`.
-- [ ] Confirmar resultado do workflow dedicado em GitHub Actions.
+- [x] Workflow dedicado aprovado na execução [50004515876](https://github.com/paixa-o/portal-bigmaisemcasa/actions/runs/50004515876); permanece pendente a homologação em navegador.
 - [ ] Executar suíte geral e comparar efeitos de abertura/fechamento entre perfis.
 - [ ] Testar em navegador autenticado, incluindo permissões distintas e lojas diferentes.
 - [ ] Conferir foco, rolagem, botões e modais em desktop e iPhone.
