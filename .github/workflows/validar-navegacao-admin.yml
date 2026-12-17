@@ -1,0 +1,25 @@
+name: Validar navegação administrativa
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'global/js/administracao/navegacao-central.js'
+      - 'tests/navegacao-admin.test.mjs'
+      - '.github/workflows/validar-navegacao-admin.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'global/js/administracao/navegacao-central.js'
+      - 'tests/navegacao-admin.test.mjs'
+      - '.github/workflows/validar-navegacao-admin.yml'
+permissions:
+  contents: read
+jobs:
+  navegacao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar sintaxe do controlador
+        run: node --check global/js/administracao/navegacao-central.js
+      - name: Testar a navegação administrativa
+        run: node --test tests/navegacao-admin.test.mjs
