@@ -19,7 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validar sintaxe do controlador
-        run: node --check global/js/administracao/navegacao-central.js
-      - name: Testar a navegação administrativa
-        run: node --test tests/navegacao-admin.test.mjs
+      - name: Validar sintaxe dos controladores
+        run: |
+          node --check global/js/administracao/navegacao-central.js
+          node --check global/js/portal-supabase.js
+          node --check producao/departamentos-ui.mjs
+          node --check coletor/app.mjs
+      - name: Executar toda a suíte de regressão do repositório
+        run: node --test tests/*.test.mjs
