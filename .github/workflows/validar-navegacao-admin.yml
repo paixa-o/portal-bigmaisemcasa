@@ -1,0 +1,29 @@
+name: Validar navegação administrativa
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'global/js/administracao/navegacao-central.js'
+      - 'tests/navegacao-admin.test.mjs'
+      - '.github/workflows/validar-navegacao-admin.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'global/js/administracao/navegacao-central.js'
+      - 'tests/navegacao-admin.test.mjs'
+      - '.github/workflows/validar-navegacao-admin.yml'
+permissions:
+  contents: read
+jobs:
+  navegacao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar sintaxe dos controladores
+        run: |
+          node --check global/js/administracao/navegacao-central.js
+          node --check global/js/portal-supabase.js
+          node --check producao/departamentos-ui.mjs
+          node --check coletor/app.mjs
+      - name: Executar toda a suíte de regressão do repositório
+        run: node --test tests/*.test.mjs

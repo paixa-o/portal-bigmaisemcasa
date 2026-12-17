@@ -52,9 +52,15 @@
   // A navegação apenas acompanha a visibilidade definida pelos controladores.
   // Não concede permissões nem modifica os painéis originais.
   const observador = new MutationObserver(atualizar);
+  // Muitos atalhos compartilham os mesmos ancestrais. Observe cada elemento
+  // uma única vez para evitar inscrições repetidas durante a inicialização.
+  const elementosObservados = new Set();
   observador.observe(painel, { attributes: true, attributeFilter: ['hidden'] });
+  elementosObservados.add(painel);
   for (const { alvo } of destinos) {
     for (let elemento = alvo; elemento && elemento !== painel; elemento = elemento.parentElement) {
+      if (elementosObservados.has(elemento)) continue;
+      elementosObservados.add(elemento);
       observador.observe(elemento, {
         attributes: true,
         attributeFilter: ['hidden', 'disabled', 'class', 'style'],
