@@ -187,7 +187,7 @@ function portalMensagemErroEdicao(erro) {
       'SKU inexistente, ambiguo ou repetido': 'Há um SKU inexistente, repetido ou ambíguo. Confira os itens.',
       'Quantidade invalida para a unidade': 'A quantidade informada não corresponde à unidade do produto.',
     };
-    return detalhes[erro.serverMessage] ||
+    return Object.hasOwn(detalhes, erro.serverMessage) ? detalhes[erro.serverMessage] :
       'Os dados foram rejeitados. Confira endereço, cliente, campos fiscais, SKU e quantidades.';
   }
   return 'Não foi possível confirmar a gravação. Reabra a solicitação e confira os dados antes de tentar novamente.';
