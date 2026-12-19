@@ -30,7 +30,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html=Path('consulta-separacao/index.html').read_text()
-          assert 'consulta.js?v=3' in html
+          assert 'consulta.js?v=4' in html
           assert '.item.parcial' in html
           assert 'inputmode="numeric"' in html
           assert Path('consulta-separacao/sw.js').is_file()
