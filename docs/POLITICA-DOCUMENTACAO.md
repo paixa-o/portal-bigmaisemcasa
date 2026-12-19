@@ -7,6 +7,8 @@ Os pull requests de funcionalidades novas devem usar título com prefixo **feat:
 3. Registrar alteração no histórico da versão e atualizar testes de regressão.
 4. Descrever no pull request como o manual foi revisado; se não houver impacto operacional, justificar explicitamente.
 5. Validar publicação e acesso no perfil correspondente antes de declarar a funcionalidade disponível.
+6. Atualizar o [Catálogo de módulos e fluxos](CATALOGO-DE-MODULOS-E-FLUXOS.md) se uma guia, arquivo, API, service worker, regra de data ou teste ganhar nova responsabilidade.
+7. O manual deve ser **operacional, sem explicações de código**, e incluir o caminho para abrir a guia, botões usados, passo a passo, resultado, mensagens e cuidados. Detalhes técnicos ficam no catálogo e no mapa de arquitetura.
 
 ## Princípios
 - Não documentar funcionalidade planejada como se já estivesse publicada.
