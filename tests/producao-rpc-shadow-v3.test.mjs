@@ -9,7 +9,7 @@ test('a candidata usa função v3 distinta e preserva o corpo da v2 original', (
   assert.match(sql,/md5\(original\)<>/);
   assert.match(sql,/IF p_area IS NULL OR p_area NOT IN \('departamentos','mapas'\)/);
   assert.match(sql,/p_periodo IS NULL OR p_periodo NOT IN \('hoje','amanha'\)/);
-  assert.doesNotMatch(sql,/DROP FUNCTION|ALTER FUNCTION|TRUNCATE|DELETE FROM|UPDATE bigmais_exp|INSERT INTO bigmais_exp/i);
+  assert.doesNotMatch(sql.replace(/^--.*$/gm,''),/DROP FUNCTION|ALTER FUNCTION|TRUNCATE|DELETE FROM|UPDATE bigmais_exp|INSERT INTO bigmais_exp/i);
 });
 test('a consulta de hoje e amanhã é exata, com proteção de designações inacabadas',()=>{
   assert.match(sql,/p\.data_prevista = \(\(now\(\) AT TIME ZONE 'America\/Sao_Paulo'\)::date/);
