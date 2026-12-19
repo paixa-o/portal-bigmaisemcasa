@@ -10,7 +10,8 @@ test('v4 administrativa preserva a v1: candidata com hash protegido e nova assin
   assert.match(candidato,/pg_get_functiondef\(to_regprocedure\('public\.bigmais_exp_producao_departamentos_v1\(uuid,uuid,text,jsonb\)'\)\)/);
   assert.match(candidato,/CREATE OR REPLACE FUNCTION public\.bigmais_exp_producao_admin_operacional_v4/);
   assert.match(candidato,/IF p_periodo IS NULL OR p_periodo NOT IN \('hoje','amanha'\)/);
-  assert.match(candidato,/IF NOT EXISTS\(/[\s\S]*?a\.perfil='admin'/);
+  assert.ok(candidato.includes('IF NOT EXISTS('));
+  assert.ok(candidato.includes("a.perfil='admin'"));
   assert.match(candidato,/gerenciar_usuarios/);
   assert.match(candidato,/pg_advisory_xact_lock\(6192026,2\)/);
   assert.match(candidato,/bloco := substring\(original/);
