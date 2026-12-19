@@ -284,7 +284,7 @@ A gestão pode consultar datas históricas e imprimir o **Relatório de conferê
 
 Endereço oficial: https://bigmaisemcasa.github.io/portal-bigmaisemcasa/consulta-separacao/
 
-Essa página é voltada à conferência rápida, inclusive no celular, sem entrar no portal administrativo. Ela exibe apenas o que foi designado ao pedido consultado e disponível para a **data atual**.
+**Somente pedidos do dia vigente:** essa página é voltada à conferência rápida, inclusive no celular, sem entrar no portal administrativo. Ela exibe apenas o que foi designado ao pedido consultado e disponível para a **data atual**.
 
 1. Digite o **Número do pedido** no campo numérico.
 2. Toque em **Consultar pedido**.
