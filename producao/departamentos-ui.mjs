@@ -877,9 +877,9 @@ export function abrirDepartamentosProducao({
   diagnostico.addEventListener('toggle',()=>{if(diagnostico.open&&!encerrado)renderDiagnostico();});
   function renderDiagnostico() {
     const d = dados?.diagnostico;
-    const completo = !somenteLeitura && !!d && Array.isArray(d.anteriores) &&
+    const completo = abaAtual === 'departamentos' && !somenteLeitura && !!d && Array.isArray(d.anteriores) &&
       ['janela_pedidos','janela_itens','sem_rota','sem_previsao','itens_sem_departamento','itens_sem_catalogo','itens_un_fracionaria'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0);
-    diagnostico.hidden = abaAtual !== 'departamentos' || (!completo && !historicoDesempenho.length);
+    diagnostico.hidden = !['departamentos', 'mapas'].includes(abaAtual) || (!completo && !historicoDesempenho.length);
     diagnosticoCorpo.replaceChildren();
     if (diagnostico.hidden) return;
     const anteriores = completo ? d.anteriores.filter(x=>Number.isSafeInteger(x.pedidos)&&x.pedidos>0) : [];
