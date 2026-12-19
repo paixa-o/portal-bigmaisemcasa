@@ -52,7 +52,21 @@ function escopo(c,pedidos){
  const ids=new Set(c.lojas.map(l=>l.id));
  if(pedidos.some(p=>!ids.has(p.pedido.loja_id)))falhar(403,'Há pedidos de lojas não autorizadas.');
 }
-export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now(),gravacao=false,permissoesV2=false,permissoesV2Escrita=false,permissoesV2Importacao=false,pilotoReal=false}){
+export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now(),gravacao=false,permissoesV2=false,permissoesV2Escrita=false,permissoesV2Importacao=false,pilotoReal=false,registrarConsulta=dados=>console.info('[bigmais_producao_tempo] '+JSON.stringify(dados))}){
+ // Telemetria mínima de LEITURA: nunca contém usuário, loja, pedido, CPF ou sessão.
+ // Qualquer problema com o registro deve ser ignorado, sem afetar a resposta.
+ const relatarLeitura=(contrato,area,periodo,inicio,resultado,itens=0)=>{
+  try{
+   if(!['admin_v4','operacional_v3','historica_v2','administrativa_v1'].includes(contrato)||
+      !['departamentos','mapas','designacoes','relatorio'].includes(area)||
+      !['hoje','amanha','historico'].includes(periodo)||
+      !['sucesso','falha'].includes(resultado))return;
+   const ms=now()-inicio;
+   registrarConsulta({evento:'producao_consulta',contrato,area,periodo,resultado,
+     chamada_rpc_ms:Number.isFinite(ms)?Math.max(0,Math.round(ms)):0,
+     itens:Number.isSafeInteger(itens)&&itens>=0?itens:0});
+  }catch{/* Telemetria nunca bloqueia a operação. */}
+ };
  const enc=new TextEncoder();
  const sha=async b=>hex(new Uint8Array(await cryptoImpl.subtle.digest('SHA-256',b)));
  const material=(uid,sid,rev,a,b,exp,v2=false,real=false)=>enc.encode([real?versao+'-operacao-oficial':v2?versao+'-permissoes':versao,BASE,uid,sid,rev,a,b,String(exp)].join('\n'));
@@ -118,15 +132,22 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
     if(typeof d!=='object'||Array.isArray(d)
       ||Object.keys(d).some(k=>!['op','periodo'].includes(k))
       ||!['hoje','amanha'].includes(d.periodo))falhar(400,'Período administrativo inválido.');
-    const r=await api('/rest/v1/rpc/bigmais_exp_producao_admin_operacional_v4',secret,null,
-      {p_auth_id:u.id,p_session_id:cl.session_id,p_periodo:d.periodo},65000);
-    if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'
-      ||typeof r.revisao!=='string'||!Array.isArray(r.itens)
-      ||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)
-      ||!Array.isArray(r.habilitacoes)||!Array.isArray(r.status_elegiveis)
-      ||!r.diagnostico||typeof r.diagnostico!=='object'||Array.isArray(r.diagnostico))
-      falhar(409,'Consulta administrativa não confirmada.');
-    return reply({ok:true,...r});
+    const inicio=now();
+    try{
+     const r=await api('/rest/v1/rpc/bigmais_exp_producao_admin_operacional_v4',secret,null,
+       {p_auth_id:u.id,p_session_id:cl.session_id,p_periodo:d.periodo},65000);
+     if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'
+       ||typeof r.revisao!=='string'||!Array.isArray(r.itens)
+       ||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)
+       ||!Array.isArray(r.habilitacoes)||!Array.isArray(r.status_elegiveis)
+       ||!r.diagnostico||typeof r.diagnostico!=='object'||Array.isArray(r.diagnostico))
+       falhar(409,'Consulta administrativa não confirmada.');
+     relatarLeitura('admin_v4','departamentos',d.periodo,inicio,'sucesso',r.itens.length);
+     return reply({ok:true,...r});
+    }catch(erro){
+     relatarLeitura('admin_v4','departamentos',d.periodo,inicio,'falha');
+     throw erro;
+    }
    }
 
    // Leitura operacional v3: mantém as RPCs de histórico e mutação anteriores intactas.
@@ -143,13 +164,20 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
       ||!Array.isArray(c.acoes)||c.acoes.some(k=>typeof k!=='string')
       ||new Set(c.acoes).size!==c.acoes.length
       ||!c.lojas.length||new Set(c.lojas.map(l=>l.id)).size!==c.lojas.length)falhar(403,'Contexto de produção inválido.');
-    const r=await api('/rest/v1/rpc/bigmais_exp_producao_consulta_operacional_v3',secret,null,
-      {p_auth_id:u.id,p_session_id:cl.session_id,p_area:d.area,p_periodo:d.periodo},65000);
-    if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'||r.area!==d.area
-      ||typeof r.revisao!=='string'||!Array.isArray(r.itens)
-      ||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)
-      ||!Array.isArray(r.habilitacoes)||!Array.isArray(r.status_elegiveis))falhar(409,'Consulta operacional não confirmada.');
-    return reply({ok:true,...r});
+    const inicio=now();
+    try{
+     const r=await api('/rest/v1/rpc/bigmais_exp_producao_consulta_operacional_v3',secret,null,
+       {p_auth_id:u.id,p_session_id:cl.session_id,p_area:d.area,p_periodo:d.periodo},65000);
+     if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'||r.area!==d.area
+       ||typeof r.revisao!=='string'||!Array.isArray(r.itens)
+       ||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)
+       ||!Array.isArray(r.habilitacoes)||!Array.isArray(r.status_elegiveis))falhar(409,'Consulta operacional não confirmada.');
+     relatarLeitura('operacional_v3',d.area,d.periodo,inicio,'sucesso',r.itens.length);
+     return reply({ok:true,...r});
+    }catch(erro){
+     relatarLeitura('operacional_v3',d.area,d.periodo,inicio,'falha');
+     throw erro;
+    }
    }
 
    const v2=d&&typeof d==='object'&&!Array.isArray(d)&&typeof d.op==='string'&&d.op.endsWith('_v2');
@@ -200,16 +228,20 @@ export function criarHandler({env,fetcher,cryptoImpl,normalizar,now=()=>Date.now
    if(inicial.piloto_real!==true)falhar(423,'Operação oficial não habilitada no banco.');
    if(v2&&d.op==='contexto')return reply({ok:true,...inicial});
    if(v2&&d.op==='consulta_area'){
+    const inicio=now();
     const r=await api('/rest/v1/rpc/bigmais_exp_producao_consulta_v2',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id,p_area:area},65000);
     if(r?.homologacao!==true||r.modo!=='DEPARTAMENTOS'||r.area!==area||!Array.isArray(r.itens)||!Array.isArray(r.designacoes)||!Array.isArray(r.colaboradores)||!Array.isArray(r.habilitacoes))falhar(409,'Consulta não confirmada.');
+    relatarLeitura('historica_v2',area,'historico',inicio,'sucesso',r.itens.length);
     return reply({ok:true,...r});
    }
    if(!d||typeof d!=='object'||Array.isArray(d)||!['previa','confirmar','historico','painel','detalhe','departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','habilitar_separador'].includes(d.op))falhar(400,'Operação inválida.');
    if(['departamentos','designar','cancelar_designacao','complementar_designacao','conferir_retirada','habilitar_separador'].includes(d.op)){
     if(Object.keys(d).some(k=>!['op','dados'].includes(k))||!d.dados||typeof d.dados!=='object'||Array.isArray(d.dados)||JSON.stringify(d.dados).length>60000)falhar(400,'Requisição inválida.');
     const op={departamentos:'listar',designar:'designar',cancelar_designacao:'cancelar',complementar_designacao:'complementar',conferir_retirada:'conferir_retirada',habilitar_separador:'habilitar_separador'}[d.op];
+    const inicio=op==='listar'?now():0;
     const r=await api(v2?'/rest/v1/rpc/bigmais_exp_producao_mutacao_v2':'/rest/v1/rpc/bigmais_exp_producao_departamentos_v1',secret,null,{p_auth_id:u.id,p_session_id:cl.session_id,p_operacao:op,p_dados:d.dados},op==='listar'?65000:15000);
     if(r?.homologacao!==true||r.modo!=={listar:'DEPARTAMENTOS',designar:'DESIGNACAO',cancelar:'CANCELAMENTO',complementar:'COMPLEMENTO',conferir_retirada:'RETIRADA',habilitar_separador:'HABILITACAO',iniciar:'EXECUCAO',concluir:'EXECUCAO'}[op])falhar(409,'Operação não confirmada.');
+    if(op==='listar'&&Array.isArray(r.itens))relatarLeitura('administrativa_v1','departamentos','historico',inicio,'sucesso',r.itens.length);
     return reply({ok:true,...r});
    }
    if(d.op==='painel'||d.op==='detalhe'){
