@@ -160,3 +160,20 @@ A v4 continua com fallback seguro na v1 em caso de falha. A medição identifica
 
 **Homologação necessária para concluir o comparativo:** medir no navegador real o Admin e usuários das lojas 8 e 9, em dia de pedidos reais, comparar Hoje/Amanhã, validar Mapas/Designações/impressão e coletor com pendências offline. A coleta local não constitui ainda um ganho comprovado de velocidade. A implantação é somente de interface; a Edge v20 e as funções SQL v3/v4 não precisam de atualização. Para reverter, restaurar os arquivos producao/departamentos-ui.mjs, global/js/portal-supabase.js e a versão do script no index.html, sem tocar no banco.
 
+## 13. Medição agregada da RPC na Edge — observabilidade sem dados pessoais (19/12/2026)
+
+A partir da atualização candidata da Edge, as leituras já autorizadas são observadas sem executar nova consulta ou persistir dados. O handler registra um evento **somente de telemetria** com valores restritos a uma lista fixa:
+
+- `evento: producao_consulta`;
+- `contrato`: `admin_v4`, `operacional_v3`, `historica_v2` ou `administrativa_v1`;
+- `area`: `departamentos`, `mapas`, `designacoes` ou `relatorio`;
+- `periodo`: `hoje`, `amanha` ou `historico`; na v1 e na v2 a etiqueta histórico significa que a consulta não restringiu o servidor a um dia;
+- `resultado`: `sucesso` ou `falha` (nas v3/v4; as legadas registram apenas sucesso);
+- `chamada_rpc_ms`: duração da requisição à API PostgreSQL vista pela Edge, **incluindo a rede interna e a leitura JSON**. Não é o tempo de CPU SQL, da tela nem da requisição HTTP completa;
+- `itens`: quantidade de linhas retornadas, somente nas leituras confirmadas.
+
+A emissão não inclui CPF, usuário, colaborador, lojas, nomes, números de pedido, SKU, produto, sessão, token, conteúdos de filtros ou o retorno de SQL. Uma indisponibilidade de `console.info` ou do serviço de logs é ignorada; **nenhuma resposta operacional passa a depender do registro**. Apenas a função já autenticada produz logs; não há novo endpoint nem regra de execução. Não há gravação em tabelas do Supabase, configuração de RLS ou novas requisições pelo navegador.
+
+**Como homologar:** verificar que os eventos surgem em Supabase > Logs > Edge Functions (saída da função `bigmais-producao`), agregar por contrato, área e período em janela explícita e comparar média, mediana, p95, erros e quantidade de itens. Não identificar funcionários nem correlacionar sessões; usar os registros apenas para diagnóstico de performance. Amostras com pouca movimentação ou datas distintas **não** provam ganho causal da v3/v4; em dias com pedidos, comparar o volume e as condições de consulta equivalentes. Logs obedecem à retenção do plano Supabase.
+
+**Publicação e rollback:** a atualização modifica somente `supabase/functions/bigmais-producao/handler.mjs`, mantendo `index.ts`, importador e as RPCs exatamente iguais à versão anteriormente instalada. Conferir o pacote inteiro antes de publicar e preservar `verify_jwt=true`. Em caso de regressão, restaurar o pacote anterior da Edge Function. Não alterar designações, tokens, permissões ou pedidos.
