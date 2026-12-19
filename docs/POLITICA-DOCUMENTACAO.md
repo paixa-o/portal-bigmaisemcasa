@@ -18,7 +18,8 @@ Os pull requests de funcionalidades novas devem usar título com prefixo **feat:
 - Preferir instruções com nome exato do botão, resultado esperado e tratamento de erros.
 
 ## Checklist de revisão
-- [ ] Manual revisado
+- [ ] Verifiquei o impacto para cada tipo de usuário, não apenas o título do PR
+- [ ] Manual revisado e escrito para a equipe, ou ausência de alteração explicada
 - [ ] Mapa técnico revisado ou sem impacto justificado
 - [ ] Testes automatizados relevantes aprovados
 - [ ] Permissões por perfil/loja verificadas
