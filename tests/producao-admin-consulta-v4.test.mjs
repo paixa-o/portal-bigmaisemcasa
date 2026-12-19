@@ -42,7 +42,7 @@ test('homologacao v4 valida metadados, sessao Admin e bloqueio de perfil delegad
   for(const campo of ['designacoes','habilitacoes','colaboradores','status_elegiveis','diagnostico','revisao'])
     assert.ok(sql.includes(campo),campo);
   assert.match(sql,/Perfil operacional recebeu acesso administrativo/);
-  assert.match(sql,/Sessao invalida aceita/);
+  assert.match(sql,/Aceitou sessao invalida/);
   assert.match(sql,/has_function_privilege\('anon'/);
   assert.match(sql,/has_function_privilege\('authenticated'/);
   assert.match(sql,/jsonb_array_elements\(novo->'itens'\)/);
