@@ -147,7 +147,7 @@ O teste comparou integralmente as coleções de designações e habilitações, 
 
 ## 12. Instrumentação local de desempenho por contrato (19/12/2026)
 
-O navegador registra até oito consultas bem-sucedidas **nesta abertura da área**, em memória volátil; nada é enviado a outro serviço, gravado em tabelas ou persistido em localStorage. O painel recolhido em **Produção > Separação** mostra, conforme a permissão, **Desempenho da consulta** ou **Diagnóstico operacional**.
+O navegador registra até oito consultas bem-sucedidas **nesta abertura da área**, em memória volátil; nada é enviado a outro serviço, gravado em tabelas ou persistido em localStorage. O painel recolhido em **Produção > Separação** e **Mapas** mostra, conforme a permissão, **Desempenho da consulta** ou **Diagnóstico operacional**.
 
 - **Consulta**: admin-v4, admin-v1-fallback, admin-v1, delegado-v3, delegado-v2 (apenas rótulos predefinidos, não dados de usuários).
 - **Período**: Hoje/Amanhã nas guias operacionais; períodos históricos nas guias de histórico.
