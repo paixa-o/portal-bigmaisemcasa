@@ -685,6 +685,10 @@ function portalCriarGestaoProdutos({post,contexto,podeAcessar,ocupado}) {
   return {abrir(){
     if(!podeLer()||ocupado()||document.getElementById('painelProdutos')?.hidden)return false;
     if(!dialog)prepararPainel();
+    // Recalcular o aviso se uma nova pessoa entrar no mesmo navegador.
+    $('#prodPermissoesResumo').textContent=podeEditar()
+      ? 'Admin: consultar, cadastrar, importar, editar, excluir, gerenciar composições e imprimir.'
+      : 'Consulta: pesquisar produtos e cestas, conferir SKUs e imprimir; alterações restritas ao administrador.';
     if(dialog.dataset.prodAtivo==='true')return true;
     abertura++;cesta=null;itens=[];marcas.clear();csv=[];
     dialog.dataset.prodAtivo='true';
