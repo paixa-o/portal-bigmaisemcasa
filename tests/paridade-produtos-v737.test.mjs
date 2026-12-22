@@ -63,7 +63,7 @@ test('Novidades são contextualizadas sem conteúdo experimental', () => {
 });
 
 test('versão oficial e manual PDF sincronizados', () => {
-  assert.equal(JSON.parse(get('versao.json')).versao,'v7.3.7');
+  assert.equal(JSON.parse(get('versao.json')).versao,'v7.3.8');
   assert.match(get('global/js/config.js'), /v7\.3\.8/);
   for (const path of ['index.html','horas/index.html','entregas/motorista/index.html'])
     assert.match(get(path),/portal-versao" content="v7\.3\.8"/);
