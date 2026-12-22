@@ -15,6 +15,14 @@ AS $function$
 $function$
 ;
 
+-- O catálogo existente possuía limite físico de 57 ações, inferior ao novo conjunto.
+ALTER TABLE bigmais_exp.acessos_auth_exp DROP CONSTRAINT acessos_auth_exp_acoes_check;
+ALTER TABLE bigmais_exp.acessos_auth_exp ADD CONSTRAINT acessos_auth_exp_acoes_check
+ CHECK (cardinality(acoes) BETWEEN 0 AND 128 AND acoes <@ bigmais_exp.acoes_perfil_base_exp('admin'));
+ALTER TABLE bigmais_exp.modelos_perfil_exp DROP CONSTRAINT exp54_modelo_acoes_ck;
+ALTER TABLE bigmais_exp.modelos_perfil_exp ADD CONSTRAINT exp54_modelo_acoes_ck
+ CHECK (cardinality(acoes) BETWEEN 0 AND 128);
+
 INSERT INTO bigmais_exp.catalogo_permissoes_exp(codigo,modulo,descricao,escopo,estado,dependencias,sensivel)
 VALUES
 ('consultar_produtos','Produtos','Consultar produtos e pendentes','global','existente',ARRAY[]::text[],false),
