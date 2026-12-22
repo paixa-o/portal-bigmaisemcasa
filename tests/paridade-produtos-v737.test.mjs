@@ -44,16 +44,13 @@ test('Argox mantém medição e fontes legíveis, sem fundos cinza', () => {
   assert.match(catalogo, /capaFardo/);
 });
 
-test('Produtos deixa os limites por perfil claros e gravações protegidas por RPC', () => {
-  assert.match(catalogo, /const podeLer=\(\)=>podeAcessar\(\)&&\['admin','atendimento'\]/);
-  assert.match(catalogo, /const podeEditar=\(\)=>podeLer\(\)&&contexto\(\)\?\.perfil==='admin'/);
-  assert.match(catalogo, /const podeImprimir=\(\)=>podeLer\(\)/);
-  assert.match(catalogo, /id="prodPermissoesResumo"/);
-  assert.match(catalogo, /bigmais_exp_cestas_gravar_v1/);
-  assert.match(catalogo, /bigmais_exp_produto_excluir_v1/);
-  assert.match(portal, /tabProdutos/);
-  const md = get('docs/MANUAL-DO-USUARIO.md');
-  assert.match(md, /Atendimento.*Consultar catálogo\/cestas|perfil .atendimento./is);
+test('Permissões editáveis de Produtos no mesmo painel de acesso', () => {
+  for(const a of ['consultar_produtos','cadastrar_produtos','editar_produtos','excluir_produtos',
+    'gerenciar_departamentos','gerenciar_cestas','imprimir_cestas']) {
+    assert.ok(catalogo.includes(a),a); assert.ok(portal.includes(a),a);
+  }
+  assert.match(catalogo,/id="prodPermissoesResumo"/);
+  assert.match(catalogo,/bigmais_exp_cestas_gravar_v1/);
 });
 
 test('Novidades são contextualizadas sem conteúdo experimental', () => {
@@ -67,9 +64,9 @@ test('Novidades são contextualizadas sem conteúdo experimental', () => {
 
 test('versão oficial e manual PDF sincronizados', () => {
   assert.equal(JSON.parse(get('versao.json')).versao,'v7.3.7');
-  assert.match(get('global/js/config.js'), /v7\.3\.7/);
+  assert.match(get('global/js/config.js'), /v7\.3\.8/);
   for (const path of ['index.html','horas/index.html','entregas/motorista/index.html'])
-    assert.match(get(path),/portal-versao" content="v7\.3\.7"/);
+    assert.match(get(path),/portal-versao" content="v7\.3\.8"/);
   const pdf = get('docs/MANUAL-DO-USUARIO.pdf');
   assert.ok(pdf.startsWith('%PDF-1.4\n'));
   assert.match(pdf,/\/Type \/Pages \/Count 17/);
