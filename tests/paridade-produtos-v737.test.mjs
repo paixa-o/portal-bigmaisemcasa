@@ -69,8 +69,8 @@ test('versão oficial e manual PDF sincronizados', () => {
     assert.match(get(path),/portal-versao" content="v7\.3\.8"/);
   const pdf = get('docs/MANUAL-DO-USUARIO.pdf');
   assert.ok(pdf.startsWith('%PDF-1.4\n'));
-  assert.match(pdf,/\/Type \/Pages \/Count 17/);
-  assert.equal((pdf.match(/\/Type \/Page \/Parent/g)||[]).length,17);
+  assert.match(pdf,/\/Type \/Pages \/Count 18/);
+  assert.equal((pdf.match(/\/Type \/Page \/Parent/g)||[]).length,18);
   const m=pdf.match(/startxref\n(\d+)\n%%EOF\n?$/);
   assert.ok(m);
   assert.equal(pdf.slice(Number(m[1]),Number(m[1])+5),'xref\n');
