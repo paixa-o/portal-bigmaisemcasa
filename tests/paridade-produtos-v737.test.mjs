@@ -74,5 +74,5 @@ test('versão oficial e manual PDF sincronizados', () => {
   const m=pdf.match(/startxref\n(\d+)\n%%EOF\n?$/);
   assert.ok(m);
   assert.equal(pdf.slice(Number(m[1]),Number(m[1])+5),'xref\n');
-  assert.match(pdf,/ATUALIZACAO OPERACIONAL 7\.3\.7/);
+  assert.match(pdf,/ATUALIZACAO OPERACIONAL 7\.3\.8/);
 });
